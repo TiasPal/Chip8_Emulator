@@ -4,11 +4,13 @@
 #include <cstring>
 using namespace std;
 
+constexpr uint16_t FONT_START = 0x050;
+constexpr int FONT_SIZE = 80;
+constexpr uint16_t ROM_START = 0x200;
+
 
 Chip8::Chip8()
 {
-    constexpr uint16_t FONT_START = 0x050;
-    constexpr int FONT_SIZE = 80;
 
     const uint8_t font[FONT_SIZE]=
     {
@@ -39,7 +41,6 @@ Chip8::Chip8()
 // ROM loader
 bool Chip8::loadROM(const char* path)
 {
-    constexpr uint16_t ROM_START = 0x200;
     ifstream file(path,ios::binary);
     if(!file.is_open()) return false;
 
@@ -67,6 +68,7 @@ void Chip8::tickTimers()
 void Chip8::cycle()
 {
     //Fetch the opcode
+    if (pc >= sizeof(memory) - 1) return;
     uint16_t opcode=(memory[pc]<<8)|memory[pc + 1];
     pc+=2;
 
@@ -76,7 +78,7 @@ void Chip8::cycle()
     uint8_t Y=(opcode & 0x00F0) >> 4;
     uint8_t N=(opcode & 0x000F);
     uint8_t NN=(opcode & 0x00FF);
-    uint8_t NNN=(opcode & 0x0FFF);
+    uint16_t NNN=(opcode & 0x0FFF);
 
     //Execute the instruction
     switch (group)
@@ -220,7 +222,7 @@ void Chip8::cycle()
             static mt19937 rng(random_device{}());
             static uniform_int_distribution<int> dist(0, 255);
             uint8_t random_byte = dist(rng);
-            V[X]&=random_byte;
+            V[X]=random_byte & NN;
             break;
         }  
 
