@@ -1,6 +1,7 @@
 #include "chip8.h"
 #include <fstream>
 #include <cstring>
+using namespace std;
 
 
 Chip8::Chip8()
@@ -37,23 +38,28 @@ Chip8::Chip8()
 // ROM loader
 bool Chip8::loadROM(const char* path)
 {
-    // Open the ROM file in binary mode
+    constexpr uint16_t ROM_START = 0x200;
+    ifstream file(path,ios::binary);
+    if(!file.is_open()) return false;
 
-    //Determine the size of the ROM
+    file.seekg(0,ios::end);
+    const streamsize size=file.tellg();
+    if (size<=0 || size>sizeof(memory)-ROM_START) 
+        return false;
+    
+    file.seekg(0,ios::beg);
+    file.read(reinterpret_cast<char*>(&memory[ROM_START]),size);
 
-    //Check whether the ROM fits in memory
-
-    //Load ROM into memory starting at 0x200
-
-    return false;
+    return !file.fail();
 }
 
 // Timer management
 void Chip8::tickTimers()
 {
-    //Decrement delay timer if greater than zero
-
-    //Decrement sound timer if greater than zero
+    if(delay_timer>0)
+      delay_timer--;
+    if(sound_timer>0)
+      sound_timer--;
 }
 
 // CPU instruction cycle
