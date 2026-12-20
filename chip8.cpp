@@ -276,13 +276,81 @@ void Chip8::cycle()
                 if (I+X>=sizeof(memory)) return;  // FX65: Load registers V0 through VX
                 for(int i=0;i<=X;i++)
                     V[i]=memory[I+i];
-               break;
+                break;
+            }
+
+            //Key Press Waiting
+            case 0x0A:
+            {
+                bool key_pressed=false;
+                for (int i=0;i<16;i++)
+                {
+                    if (keys[i])
+                    {
+                        V[X]=i;
+                        key_pressed = true;
+                        break;
+                    }
+                }
+                if(!key_pressed)
+                    pc-=2;
+
+                break;
             }
             
             default:
               break;
            }
            break;
+        }
+
+        // Sprite drawing and collision detection
+        case 0xD:
+        {
+           if(N==0) return;
+           if(I+N>sizeof(memory)) return;
+           int start_X=V[X]%SCREEN_W;
+           int start_Y=V[Y]%SCREEN_H;
+           V[0xF]=0;
+
+          for (int row = 0;row<N;row++)
+          {
+            uint8_t sprite_byte=memory[I + row];
+            for (int col=0;col<8;col++)
+            {
+               if(sprite_byte & (0x80>> col))
+               {
+                  int pixel_X = (start_X + col) % SCREEN_W;
+                  int pixel_Y = (start_Y + row) % SCREEN_H;
+                  int index = pixel_Y * SCREEN_W + pixel_X;
+                  if(display[index]==1)
+                    V[0xF]=1;
+                  display[index]^=1;  
+               }
+           }
+         }
+         break;
+        }
+
+        //Key Inputs
+        case 0xE:
+        {
+             if (V[X]>=16) break;
+            switch(NN)
+            {
+              case 0x9E:  // Skip if key is pressed
+                if (keys[V[X]])
+                  pc += 2;
+                break;
+
+              case 0xA1:  // Skip if key is not pressed
+                if (!keys[V[X]])  
+                  pc += 2;
+                break;
+                
+              default:break; 
+            }   
+            break;
         }
     }
 }
