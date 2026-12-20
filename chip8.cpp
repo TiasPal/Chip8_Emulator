@@ -244,10 +244,45 @@ void Chip8::cycle()
               sound_timer =V[X];// FX18: Set sound timer
               break;
 
+            // Memory operations  
+            case 0x1E:
+               I+=V[X];  // FX1E: Add VX to I
+               break;
+            
+            case 0x29:
+               I = FONT_START + (V[X] & 0x0F) * 5; // FX29: Locate hexadecimal font sprite
+               break;
+            
+            case 0x33:
+            {
+              if(I+2>=sizeof(memory)) return;   // FX33: Binary-coded decimal conversion
+              memory[I]=V[X]/100;
+              memory[I+1]=(V[X]%100)/10;
+              memory[I+2]=(V[X]%100)%10;
+              break;
+            }
+
+            case 0x55:
+            {
+               if (I + X >= sizeof(memory)) return; // FX55: Store registers V0 through VX
+
+               for (int i=0;i<=X;i++)
+                memory[I+i] = V[i];
+               break;
+            }
+            
+            case 0x65:
+            {
+                if (I+X>=sizeof(memory)) return;  // FX65: Load registers V0 through VX
+                for(int i=0;i<=X;i++)
+                    V[i]=memory[I+i];
+               break;
+            }
+            
             default:
               break;
            }
            break;
-        }             
+        }
     }
 }
