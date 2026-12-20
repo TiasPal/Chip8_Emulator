@@ -46,9 +46,7 @@ bool Chip8::loadROM(const char* path)
 
     file.seekg(0,ios::end);
     const streamsize size=file.tellg();
-    if (size<=0 || size>sizeof(memory)-ROM_START) 
-        return false;
-    
+    if (size<= 0 || size<static_cast<streamsize>(sizeof(memory) - ROM_START)) return false;
     file.seekg(0,ios::beg);
     file.read(reinterpret_cast<char*>(&memory[ROM_START]),size);
 
@@ -255,7 +253,7 @@ void Chip8::cycle()
             
             case 0x33:
             {
-              if(I+2>=sizeof(memory)) return;   // FX33: Binary-coded decimal conversion
+              if (I + 2 >= static_cast<int>(sizeof(memory))) return;  // FX33: Binary-coded decimal conversion
               memory[I]=V[X]/100;
               memory[I+1]=(V[X]%100)/10;
               memory[I+2]=(V[X]%100)%10;
