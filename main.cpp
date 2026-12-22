@@ -1,5 +1,6 @@
 #include "chip8.h"
 #include <iostream>
+#include <cstdint>
 #include <exception>
 #include <chrono>
 #include <thread>
@@ -24,7 +25,8 @@ int main(int argc, char* argv[])
       {
         size_t pos;
         CPU_Hz=stod(argv[2],&pos);
-        if(CPU_Hz<=0 || pos!=string(argv[2]).size() || !isfinite(CPU_Hz))
+        if(CPU_Hz<=0 || CPU_Hz>1000 || pos!=string(argv[2]).size() || 
+        !isfinite(CPU_Hz) || (int)CPU_Hz!=CPU_Hz)
         {
             cerr << "Invalid CPU frequency\n";
             return 1;
@@ -54,6 +56,44 @@ int main(int argc, char* argv[])
    double deltaTime=0.0;
    double CPU_accumulator=0.0;
    double Timer_accumulator=0.0;
+   bool running=true;
+   double elapsedTime = 0.0;
+   uint64_t instructioncount=0;
+   uint64_t timercount=0;
+   
+   while(running)
+   {
+      auto currentTime = steady_clock::now();
+      deltaTime = duration<double>(currentTime - previousTime).count();
+      elapsedTime+=deltaTime;
+      previousTime=currentTime;
+      if(deltaTime>0.25) deltaTime=0.25;
+      CPU_accumulator+=deltaTime;
+      Timer_accumulator+=deltaTime;
+
+      while(CPU_accumulator>=CPU_interval)
+      {
+         chip.cycle();
+         CPU_accumulator-=CPU_interval;
+         instructioncount++;
+      }
+
+      while(Timer_accumulator>=Timer_interval)
+      {
+         chip.tickTimers();
+         Timer_accumulator-=Timer_interval;
+         timercount++;
+      }
+
+      if(elapsedTime>=5.0) running=false;
+      if(running) this_thread::sleep_for(milliseconds(1));
+   }
+
+   cout << "Instructions executed: " << instructioncount << '\n';
+   cout << "Timer ticks: " << timercount << '\n';
+   cout << "Elapsed time: " << elapsedTime << " seconds\n";
+   cout << "Average CPU frequency:" << instructioncount / elapsedTime << " Hz\n";
+   cout << "Average timer frequency: "<< timercount / elapsedTime << " Hz\n";
    
    return 0; 
 }
