@@ -46,7 +46,7 @@ bool Chip8::loadROM(const char* path)
 
     file.seekg(0,ios::end);
     const streamsize size=file.tellg();
-    if (size<= 0 || size<static_cast<streamsize>(sizeof(memory) - ROM_START)) return false;
+    if (size<= 0 || size> static_cast<streamsize>(sizeof(memory) - ROM_START)) return false;
     file.seekg(0,ios::beg);
     file.read(reinterpret_cast<char*>(&memory[ROM_START]),size);
 
