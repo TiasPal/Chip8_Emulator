@@ -167,8 +167,9 @@ void Chip8::cycle()
 
             case 0x6:
             {
-               uint8_t flag = V[X] & 0x01;  // 8XY6: Right shift
-               V[X] >>= 1;
+               uint8_t value = V[Y]; // 8XY6: Right shift
+               uint8_t flag = value & 0x01;
+               V[X] = value >> 1;
                V[0xF] = flag;
                break;
             }
@@ -184,10 +185,11 @@ void Chip8::cycle()
 
             case 0xE:
             {
-               uint8_t flag = (V[X] & 0x80) >> 7;  // 8XYE: Left shift
-               V[X] <<= 1;
+               uint8_t value = V[Y];    // 8XYE: Left shift
+               uint8_t flag = (value & 0x80) >> 7;
+               V[X] = static_cast<uint8_t>(value << 1);
                V[0xF] = flag;
-               break;
+               break; 
             }
 
             default:
@@ -262,10 +264,10 @@ void Chip8::cycle()
 
             case 0x55:
             {
-               if (I + X >= sizeof(memory)) return; // FX55: Store registers V0 through VX
-
+               if (I+X>=sizeof(memory)) return; // FX55: Store registers V0 through VX
                for (int i=0;i<=X;i++)
                 memory[I+i] = V[i];
+               I+=X+1; 
                break;
             }
             
@@ -274,6 +276,7 @@ void Chip8::cycle()
                 if (I+X>=sizeof(memory)) return;  // FX65: Load registers V0 through VX
                 for(int i=0;i<=X;i++)
                     V[i]=memory[I+i];
+                I+=X+1;    
                 break;
             }
 
