@@ -2,22 +2,36 @@
 #include "raylib.h"
 #include <cmath>
 #include <vector>
+#include <stdexcept>
 
 struct Display::AudioData
 {
-    Sound beep;
+    Sound beep{};
+    bool deviceReady = false;
+    bool soundReady = false;
 };
 
 Display::Display(int width, int height, int scale, const char* title)
     : screenW(width), screenH(height), pixelScale(scale), audio(new AudioData())
 {
     InitWindow(screenW * pixelScale, screenH * pixelScale, title);
+    if (!IsWindowReady())
+    {
+        delete audio;
+        throw std::runtime_error("Failed to initialize window");
+    }
     SetTargetFPS(60);
 
     InitAudioDevice();
+    
+    audio->deviceReady = IsAudioDeviceReady();
+    if (!audio->deviceReady)
+    {
+        return;
+    }
 
     const int sampleRate = 44100;
-    const int sampleCount = sampleRate;
+    const int sampleCount = sampleRate*5;
     const float frequency = 440.0f;
     std::vector<int16_t> samples(sampleCount);
 
@@ -35,15 +49,27 @@ Display::Display(int width, int height, int scale, const char* title)
     wave.data = samples.data();
 
     audio->beep = LoadSoundFromWave(wave);
+    audio->soundReady = IsSoundValid(audio->beep);
 }
 
 Display::~Display()
 {
-    UnloadSound(audio->beep);
-    CloseAudioDevice();
+    if (audio->soundReady)
+    {
+        UnloadSound(audio->beep);
+    }
+
+    if (audio->deviceReady)
+    {
+        CloseAudioDevice();
+    }
+
     delete audio;
 
-    CloseWindow();
+    if (IsWindowReady())
+    {
+        CloseWindow();
+    }
 }
 
 bool Display::shouldClose() const
@@ -53,6 +79,9 @@ bool Display::shouldClose() const
 
 void Display::render(const uint8_t* buffer)
 {
+    if (buffer == nullptr)
+        return;
+
     BeginDrawing();
     ClearBackground(BLACK);
 
@@ -78,6 +107,9 @@ void Display::render(const uint8_t* buffer)
 
 void Display::updateSound(bool active)
 {
+    if (!audio->soundReady)
+        return;
+
     if (active)
     {
         if (!IsSoundPlaying(audio->beep))
@@ -95,6 +127,15 @@ void Display::updateSound(bool active)
 }
 void Display::updateInput(bool keys[16])
 {
+    if (!IsWindowFocused())
+    {
+       for (int i = 0; i < 16; i++)
+       {
+        keys[i] = false;
+       }
+       return;
+    }
+
     keys[0x1] = IsKeyDown(KEY_ONE);
     keys[0x2] = IsKeyDown(KEY_TWO);
     keys[0x3] = IsKeyDown(KEY_THREE);
