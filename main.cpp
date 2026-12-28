@@ -12,6 +12,8 @@ using namespace std::chrono;
 
 int main(int argc, char* argv[])
 {
+   try
+   {
    if (argc < 2 || argc > 3)
    {
       cerr << "Wrong command format\n";
@@ -99,8 +101,24 @@ int main(int argc, char* argv[])
    cout << "Instructions executed: " << instructioncount << '\n';
    cout << "Timer ticks: " << timercount << '\n';
    cout << "Elapsed time: " << elapsedTime << " seconds\n";
-   cout << "Average CPU frequency: " << instructioncount / elapsedTime << " Hz\n";
-   cout << "Average timer frequency: " << timercount / elapsedTime << " Hz\n";
+
+   if (elapsedTime > 0.0)
+   {
+      cout << "Average CPU frequency: " << instructioncount/elapsedTime << " Hz\n";
+      cout << "Average timer frequency: "<< timercount/elapsedTime << " Hz\n";
+   }
+   else
+      cout << "Insufficient runtime for statistics\n";
+
 
    return 0;
+   }
+   
+   catch (const std::exception& e)
+   {
+    cerr<<"Emulator error:"<< e.what() << '\n';
+    return 1;
+   }
 }
+   
+
