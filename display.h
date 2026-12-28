@@ -6,6 +6,8 @@ class Display
 public:
     Display(int width, int height, int scale, const char* title);
     ~Display();
+    Display(const Display&) = delete;
+    Display& operator=(const Display&) = delete;
 
     void updateInput(bool keys[16]);
     bool shouldClose() const;
