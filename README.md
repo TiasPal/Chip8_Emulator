@@ -259,6 +259,56 @@ mingw32-make run ROM="path/to/game.ch8" CPU_HZ=500
 
 Press `Escape` or close the application window to exit.
 
+### Running on Linux
+
+#### 1. Install dependencies
+
+**Ubuntu / Debian:**
+```bash
+sudo apt update
+sudo apt install build-essential git libraylib-dev
+```
+
+**Arch Linux:**
+```bash
+sudo pacman -S --needed base-devel git raylib
+```
+
+**Fedora:**
+```bash
+sudo dnf install gcc-c++ make git raylib-devel
+```
+
+#### 2. Clone and build
+
+```bash
+git clone https://github.com/TiasPal/Chip8_Emulator.git
+cd Chip8_Emulator
+make
+```
+
+#### 3. Run the emulator
+
+```bash
+# Default CPU frequency (700 Hz)
+./chip8 "path/to/game.ch8"
+
+# Custom CPU frequency (1–1000 Hz)
+./chip8 "path/to/game.ch8" 500
+
+# Using Make
+make run ROM="path/to/game.ch8"
+make run ROM="path/to/game.ch8" CPU_HZ=500
+
+# Run unit tests
+make test
+```
+
+> **Note:** On Linux, use `make` instead of `mingw32-make` for all build commands (e.g., `make clean`, `make rebuild`).
+
+
+
+
 ---
 
 ## Keyboard Mapping
