@@ -473,7 +473,7 @@ The tests cover:
 - Keyboard bounds.
 - Register VF edge cases.
 
-Runtime testing has included logo ROMs, instruction test ROMs, Tetris and a custom audio test ROM. These checks do not establish universal ROM compatibility.
+Runtime testing has included logo ROMs, instruction test ROMs, Tetris. These checks do not establish universal ROM compatibility.
 
 ---
 
